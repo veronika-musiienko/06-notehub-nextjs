@@ -1,27 +1,18 @@
+import { fetchNoteById } from "@/lib/api";
+import { QueryClient, dehydrate } from "@tanstack/react-query";
+import NoteDetailsClient from "./NoteDetails.client";
 
-import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
-import { fetchNotes } from "@/lib/api";
-import NotesClient from "./Notes.client";
+type Props = { params: Promise<{ id: string }> };
 
-export default async function NotesPage() {
+export default async function NoteDetails({ params }: Props) {
   const queryClient = new QueryClient();
-  const searchQuery = "";
-  const page = 1;
-
-  // 1. Попередньо завантажуємо дані в кеш на сервері
+  const { id } = await params;
   await queryClient.prefetchQuery({
-    queryKey: ["notes", searchQuery, page],
-    queryFn: () => fetchNotes(searchQuery, page),
+    queryKey: ["note", id],
+    queryFn: () => fetchNoteById(id),
   });
 
-  return (
-    // 2. Обгортаємо в HydrationBoundary, щоб клієнт бачив цей кеш
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <NotesClient 
-        initialData={await fetchNotes(searchQuery, page)} 
-        searchQuery={searchQuery}
-        currentPage={page}
-      />
-    </HydrationBoundary>
-  );
+  const dehydratedState = dehydrate(queryClient);
+
+  return <NoteDetailsClient dehydratedState={dehydratedState} />;
 }
