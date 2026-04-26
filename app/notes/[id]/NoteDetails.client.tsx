@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import css from "./NoteDetails.module.css";
 import { fetchNoteById } from "@/lib/api";
 
-// 1. Компонент тепер приймає просто id
 export default function NoteDetailsClient({ id }: { id: string }) {
-  // 2. useQuery автоматично знайде дані в кеші, який передав сервер
   const { data, isLoading, isError } = useQuery({
     queryKey: ["note", id],
     queryFn: () => fetchNoteById(id),
+    // Додаємо цей параметр для запобігання зайвих запитів
+    refetchOnMount: false,
   });
 
   if (isLoading) return <p>Loading, please wait...</p>;
