@@ -6,29 +6,18 @@ import { useDebouncedCallback } from "use-debounce";
 import { ToastContainer, toast } from "react-toastify";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 
-
 import { fetchNotes } from "@/lib/api";
-import type { NoteSearchResponse } from "@/lib/api";
-
 import NoteList from "@/components/NoteList/NoteList";
 import Pagination from "@/components/Pagination/Pagination";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Modal from "@/components/Modal/Modal";
 import NoteForm from "@/components/NoteForm/NoteForm";
-type NoteClientProps = {
-  initialData: NoteSearchResponse;
-  searchQuery: string;
-  currentPage: number;
-};
 
-export default function NotesClient({
-  initialData,
-  searchQuery: initialSearch,
-  currentPage: initialPage,
-}: NoteClientProps) {
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [currentPage, setCurrentPage] = useState(initialPage);
-  const [inputValue, setInputValue] = useState(initialSearch);
+export default function NotesClient() {
+  // Тепер стейти ініціалізуються значеннями за замовчуванням
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setModalOpen] = useState(false);
 
   const updateSearchQuery = useDebouncedCallback(
@@ -36,26 +25,24 @@ export default function NotesClient({
     300
   );
 
-
-    const handleInputChange = (value: string) => {
-  setInputValue(value);
-  setCurrentPage(1); 
-  updateSearchQuery(value);
-};
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
+    setCurrentPage(1); 
+    updateSearchQuery(value);
+  };
 
   const { data, isLoading, isSuccess } = useQuery({
+    // Ключ має збігатися з тим, що на сервері для першого завантаження
     queryKey: ["notes", searchQuery, currentPage],
     queryFn: () => fetchNotes(searchQuery, currentPage),
     placeholderData: keepPreviousData,
-    initialData: initialData,
+    // initialData ВИДАЛЕНО — React Query візьме дані з HydrationBoundary автоматично
   });
 
   const totalPages = data?.totalPages || 0;
-
   const noNotesToastShown = useRef(false);
 
- useEffect(() => {
-    
+  useEffect(() => {
     if (!isLoading && data && data.notes.length === 0 && searchQuery !== "") {
       if (!noNotesToastShown.current) {
         toast.info("No notes found for your request.");
@@ -65,8 +52,6 @@ export default function NotesClient({
       noNotesToastShown.current = false;
     }
   }, [data, isLoading, searchQuery]);
-
-
 
   return (
     <div className={css.app}>

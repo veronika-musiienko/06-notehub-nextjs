@@ -1,28 +1,27 @@
 import axios from "axios";
-import type { Note, NewNote } from "@/types/note"; // Перевір, чи папка types у src
+import type { Note, NewNote } from "@/types/note";
 
 export interface NoteSearchResponse {
   notes: Note[];
   totalPages: number;
 }
 
-axios.defaults.baseURL = "https://notehub-public.goit.study/api";
-
-// Отр токен
-const token = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
-
-// для заголовків
-const getHeaders = () => ({
-  Authorization: `Bearer ${token}`,
+const api = axios.create({
+  baseURL: "https://notehub-public.goit.study/api",
 });
 
-// Отр нотаток
+// Функція для отримання актуального токена
+const getAuthHeader = () => {
+  const token = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export async function fetchNotes(
   searchQuery: string = "",
   page: number = 1
 ): Promise<NoteSearchResponse> {
-  const response = await axios.get<NoteSearchResponse>(`/notes`, {
-    headers: getHeaders(),
+  const response = await api.get<NoteSearchResponse>(`/notes`, {
+    headers: getAuthHeader(),
     params: {
       search: searchQuery,
       perPage: 12,
@@ -32,26 +31,23 @@ export async function fetchNotes(
   return response.data;
 }
 
-// Створення нової нотатки
 export async function createNote(noteData: NewNote): Promise<Note> {
-  const response = await axios.post<Note>(`/notes`, noteData, {
-    headers: getHeaders(),
+  const response = await api.post<Note>(`/notes`, noteData, {
+    headers: getAuthHeader(),
   });
   return response.data;
 }
 
-// Видалення нотатки
 export async function deleteNote(id: string): Promise<Note> {
-  const response = await axios.delete<Note>(`/notes/${id}`, {
-    headers: getHeaders(),
+  const response = await api.delete<Note>(`/notes/${id}`, {
+    headers: getAuthHeader(),
   });
   return response.data;
 }
 
-// Деталі нотатки за ID
 export async function fetchNoteById(id: string): Promise<Note> {
-  const response = await axios.get<Note>(`/notes/${id}`, {
-    headers: getHeaders(),
+  const response = await api.get<Note>(`/notes/${id}`, {
+    headers: getAuthHeader(),
   });
   return response.data;
 }

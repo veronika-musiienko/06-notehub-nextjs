@@ -1,20 +1,20 @@
 "use client";
 
-import { HydrationBoundary, useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import css from "./NoteDetails.module.css";
 import { fetchNoteById } from "@/lib/api";
-import type { DehydratedState } from "@tanstack/react-query";
 
-function NoteDetailsPage({ id }: { id: string }) {
+// 1. Компонент тепер приймає просто id
+export default function NoteDetailsClient({ id }: { id: string }) {
+  // 2. useQuery автоматично знайде дані в кеші, який передав сервер
   const { data, isLoading, isError } = useQuery({
     queryKey: ["note", id],
     queryFn: () => fetchNoteById(id),
-    refetchOnMount: false,
   });
 
   if (isLoading) return <p>Loading, please wait...</p>;
   if (isError || !data) return <p>Something went wrong.</p>;
+
   return (
     <div className={css.container}>
       <div className={css.item}>
@@ -25,21 +25,5 @@ function NoteDetailsPage({ id }: { id: string }) {
         <p className={css.date}>{new Date(data.createdAt).toLocaleString()}</p>
       </div>
     </div>
-  );
-}
-
-type NoteClientProps = {
-  dehydratedState: DehydratedState;
-};
-
-export default function NoteDetailsClient({
-  dehydratedState,
-}: NoteClientProps) {
-  const params = useParams();
-  const noteId = params?.id as string;
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      <NoteDetailsPage id={noteId}></NoteDetailsPage>
-    </HydrationBoundary>
   );
 }
